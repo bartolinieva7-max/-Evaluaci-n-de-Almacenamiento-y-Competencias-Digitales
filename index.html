@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Evaluación · Almacenamiento, Seguridad y Competencias Digitales</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #e0f7fa 0%, #f0e6ff 50%, #fff0e6 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Poppins', system-ui, sans-serif;
+            padding: 1rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .exam-wrapper {
+            max-width: 860px;
+            width: 100%;
+            margin: 0 auto;
+            background: #ffffffdd;
+            backdrop-filter: blur(3px);
+            border-radius: 2rem;
+            box-shadow: 0 22px 40px -14px rgba(0, 0, 0, 0.18);
+            padding: 1.5rem 1.8rem;
+            transition: all 0.25s;
+        }
+        .exam-header {
+            text-align: center;
+            margin-bottom: 1.4rem;
+            border-bottom: 4px solid #3a86ff;
+            padding-bottom: 0.8rem;
+        }
+        .exam-header h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #1e6f9f, #e67e22);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            margin-bottom: 0.25rem;
+        }
+        .exam-header .subtitle {
+            color: #c75b1e;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .exam-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            background: #e8e1f3;
+            border-radius: 2rem;
+            padding: 0.55rem 1.2rem;
+            margin-bottom: 1.6rem;
+            font-weight: 700;
+            color: #1d3557;
+            font-size: 0.9rem;
+        }
+        .badge {
+            padding: 0.25rem 0.9rem;
+            border-radius: 30px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            letter-spacing: 0.2px;
+        }
+        .badge-info {
+            background: #ffcc88;
+            color: #5c3d1e;
+        }
+        .badge-score {
+            background: #88ccaa;
+            color: #1b4d2e;
+        }
+        .badge-topic {
+            background: #b8c8f0;
+            color: #1e3a5f;
+            font-size: 0.78rem;
+        }
+        .question-block {
+            background: #ffffff;
+            border-radius: 1.4rem;
+            padding: 1.2rem 1.3rem;
+            margin-bottom: 1.1rem;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+            border-left: 7px solid #3a86ff;
+            border-right: 1px solid #dce6f5;
+            transition: all 0.2s;
+            scroll-margin-top: 0.8rem;
+        }
+        .question-block.answered-correct {
+            border-left-color: #3cb878 !important;
+            background: #f8fff8;
+        }
+        .question-block.answered-incorrect {
+            border-left-color: #e15554 !important;
+            background: #fff6f6;
+        }
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 0.8rem;
+        }
+        .q-num {
+            font-weight: 800;
+            color: #2c3e66;
+            font-size: 1rem;
+            background: #eef3ff;
+            padding: 0.15rem 0.7rem;
+            border-radius: 20px;
+        }
+        .q-topic {
+            font-size: 0.75rem;
+            color: #8b6b4d;
+            font-weight: 700;
+            background: #fff3e0;
+            padding: 0.15rem 0.7rem;
+            border-radius: 20px;
+            letter-spacing: 0.3px;
+        }
+        .question-text {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #1f2c44;
+            margin-bottom: 0.9rem;
+            line-height: 1.45;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            margin-bottom: 0.7rem;
+        }
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.7rem;
+            cursor: pointer;
+            padding: 0.55rem 0.8rem;
+            border-radius: 0.9rem;
+            background: #fdfaf6;
+            border: 2px solid #e3d4c0;
+            transition: all 0.15s;
+        }
+        .option:hover {
+            background: #fff5e9;
+            border-color: #e2a860;
+            transform: scale(1.01);
+        }
+        input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.15rem;
+            height: 1.15rem;
+            border: 2.2px solid #d45d00;
+            border-radius: 50%;
+            margin-top: 0.1rem;
+            cursor: pointer;
+            background: white;
+            flex-shrink: 0;
+            transition: 0.15s;
+        }
+        input[type="radio"]:checked {
+            background-color: #d45d00;
+            border-color: #d45d00;
+            box-shadow: inset 0 0 0 3px white;
+        }
+        .option label {
+            flex: 1;
+            font-size: 0.93rem;
+            line-height: 1.35;
+            cursor: pointer;
+            color: #2c3e66;
+            font-weight: 600;
+        }
+        .feedback-line {
+            margin-top: 0.6rem;
+            padding: 0.55rem 0.9rem;
+            border-radius: 0.8rem;
+            font-size: 0.82rem;
+            line-height: 1.4;
+            border-left: 5px solid;
+            display: none;
+            background: #fffbf0;
+            color: #2c3e50;
+        }
+        .feedback-line.show {
+            display: block;
+        }
+        .feedback-line.correct-fb {
+            border-left-color: #3cb878;
+            background: #e7faf0;
+            color: #1b5e3a;
+        }
+        .feedback-line.incorrect-fb {
+            border-left-color: #e15554;
+            background: #ffeded;
+            color: #7a2828;
+        }
+        .feedback-line.pending-fb {
+            border-left-color: #f0b040;
+            background: #fff9ed;
+            color: #6b4d1c;
+        }
+        .action-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.3rem;
+            padding-top: 0.8rem;
+            border-top: 2px solid #e9dfd0;
+        }
+        .btn {
+            border: none;
+            background: #d5c8b0;
+            color: #463a28;
+            font-weight: 800;
+            padding: 0.65rem 1.5rem;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            letter-spacing: 0.2px;
+        }
+        .btn-success {
+            background: #44aa66;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #338855;
+            transform: scale(1.03);
+        }
+        .btn-reset {
+            background: #ff8c42;
+            color: white;
+        }
+        .btn-reset:hover {
+            background: #e07530;
+            transform: scale(1.03);
+        }
+        .score-summary {
+            margin-top: 1.2rem;
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: 800;
+            padding: 0.8rem;
+            border-radius: 1.2rem;
+            background: #fff3d6;
+            border: 2px solid #f0b040;
+            color: #4a3515;
+            display: none;
+        }
+        .score-summary.show {
+            display: block;
+        }
+        .to-top-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #3a86ff;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 99;
+            transition: 0.2s;
+        }
+        .to-top-btn:hover {
+            background: #2364d6;
+            transform: scale(1.1);
+        }
+        footer {
+            text-align: center;
+            font-size: 0.72rem;
+            margin-top: 1rem;
+            color: #a08866;
+            letter-spacing: 0.2px;
+        }
+        @media (max-width: 600px) {
+            .exam-wrapper {
+                padding: 1rem;
+            }
+            .question-text {
+                font-size: 0.94rem;
+            }
+            .option label {
+                font-size: 0.86rem;
+            }
+            .btn {
+                padding: 0.55rem 1.1rem;
+                font-size: 0.82rem;
+            }
+            .exam-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="exam-wrapper" id="examWrapper">
+    <div class="exam-header">
+        <h1>💾🛡️ Evaluación de Almacenamiento y Competencias Digitales</h1>
+        <div class="subtitle">Almacenamiento · Seguridad · Ciberseguridad · Productividad · Ética</div>
+    </div>
+    <div class="exam-meta">
+        <span class="badge badge-info" id="questionCount">📋 10 preguntas</span>
+        <span class="badge badge-topic" id="topicMix">🎯 Banco: 40 preguntas</span>
+        <span class="badge badge-score" id="liveScoreDisplay">⭐ Puntuación: — / 10</span>
+    </div>
+    <div id="questionsContainer"></div>
+    <div class="action-bar">
+        <button id="correctBtn" class="btn btn-success">✅ Corregir Examen</button>
+        <button id="newExamBtn" class="btn btn-reset">🔄 Nueva Prueba (otro alumno)</button>
+    </div>
+    <div id="scoreSummary" class="score-summary"></div>
+    <footer>📌 Responde las 10 preguntas y presiona <strong>"Corregir Examen"</strong>. Cada acierto vale 1 punto. Las opciones se barajan en cada prueba.</footer>
+</div>
+<button class="to-top-btn" id="toTopBtn" title="Ir arriba">⬆</button>
+
+<script>
+    (function() {
+        // ==================== BANCO UNIFICADO DE 40 PREGUNTAS ====================
+        const fullBank = [
+            // --- Cuestionario 1: Almacenamiento y Seguridad (20 preguntas) ---
+            {
+                topic: "Edge Computing",
+                text: "Una empresa de videovigilancia con cámaras de alta resolución necesita procesar metadatos en tiempo real para activar alarmas sin saturar su enlace de internet de 100 Mbps. ¿Qué arquitectura es la más adecuada para minimizar la latencia y el ancho de banda?",
+                options: ["Almacenamiento en la nube (Cloud) con geodistribución.", "Procesamiento en el origen (Edge Computing).", "Servidor físico on-premise con respaldo incremental.", "Nube híbrida con cifrado de extremo a extremo."],
+                correct: "b",
+                explanation: "Correcta (b): Edge Computing permite procesar datos cerca del dispositivo de origen, reduciendo latencia y ancho de banda."
+            },
+            {
+                topic: "Cloud · Opex",
+                text: "Durante una auditoría financiera, se detecta que el presupuesto de TI fluctúa impredeciblemente debido al crecimiento acelerado de datos. ¿Qué modelo de inversión resolvería la necesidad de adaptabilidad instantánea sin requerir capital inicial (Capex)?",
+                options: ["Infraestructura On-premise con escalabilidad física.", "Modelo de suscripción Cloud (Opex).", "Servidor físico con sistemas de refrigeración continua.", "Nube híbrida con control local de datos sensibles."],
+                correct: "b",
+                explanation: "Correcta (b): El modelo Cloud (Opex) permite pago por uso y adaptabilidad instantánea sin inversión inicial."
+            },
+            {
+                topic: "On-Premise · Desastres",
+                text: "Un centro de datos local sufre una inundación que daña el 100% de los servidores físicos. Si la empresa no cuenta con copias geodistribuidas, ¿cuál es el riesgo operativo principal según la matriz comparativa?",
+                options: ["Obsolescencia tecnológica rápida.", "Alta vulnerabilidad ante desastres físicos.", "Exposición a ataques locales de ransomware.", "Falta de personal técnico especializado."],
+                correct: "b",
+                explanation: "Correcta (b): On-premise presenta alta vulnerabilidad ante desastres físicos (inundaciones, incendios) sin redundancia externa."
+            },
+            {
+                topic: "Respaldo · Concurrencia",
+                text: "Una institución educativa con 1,200 usuarios requiere que los docentes accedan a archivos académicos desde sus hogares y la escuela simultáneamente, garantizando que el sistema no se detenga si falla un disco duro. ¿Qué combinación de servicios es crítica?",
+                options: ["Disco duro local y personal de mantenimiento propio.", "Accesibilidad concurrente y sistemas de respaldo/recuperación.", "Virtualización en la nube y organización por carpetas tradicionales.", "Servidor físico con acceso directo offline."],
+                correct: "b",
+                explanation: "Correcta (b): La accesibilidad concurrente y la recuperación ante fallos son críticas para mantener operatividad."
+            },
+            {
+                topic: "Ransomware · Extorsión",
+                text: "En el contexto de la ciberseguridad actual, un atacante amenaza con filtrar información sensible de una empresa si no se paga un rescate, a pesar de que los datos están respaldados. ¿A qué evolución de amenaza se refiere este escenario?",
+                options: ["Ransomware tradicional de cifrado.", "Ataque de denegación de servicio (DDoS).", "Ransomware con extorsión por filtración.", "Fallo predictivo de hardware."],
+                correct: "c",
+                explanation: "Correcta (c): Evolución del ransomware: no solo cifra, sino que amenaza con filtrar información sensible."
+            },
+            {
+                topic: "Zero Trust",
+                text: "Si una organización implementa el modelo 'Nunca confiar, siempre verificar', ¿qué estrategia tecnológica está adoptando para su seguridad perimetral?",
+                options: ["Seguridad basada en firewalls físicos únicamente.", "Resiliencia mediante Zero Trust.", "Cifrado de extremo a extremo en la nube.", "Virtualización extrema de servidores."],
+                correct: "b",
+                explanation: "Correcta (b): Zero Trust reemplaza la seguridad perimetral con 'nunca confiar, siempre verificar'."
+            },
+            {
+                topic: "Green IT",
+                text: "Un administrador de sistemas nota que sus servidores físicos generan un gasto excesivo en electricidad y espacio. ¿Cuál es el debate actual que propone reducir el consumo energético global?",
+                options: ["Implementación de IA para organizar archivos.", "Virtualización en la nube (Green IT).", "Instalación de discos duros de mayor capacidad local.", "Uso de nubes híbridas para datos sensibles."],
+                correct: "b",
+                explanation: "Correcta (b): Green IT promueve la virtualización en la nube para reducir consumo energético."
+            },
+            {
+                topic: "Nube Híbrida",
+                text: "Una empresa desea migrar a la nube pero teme perder el control total de sus datos más confidenciales (patentes industriales). ¿Qué arquitectura permite mantener el control local de esos datos y usar la nube para el resto?",
+                options: ["Procesamiento Edge Computing.", "Infraestructura puramente On-premise.", "Nubes Híbridas.", "Almacenamiento en discos duros locales con sincronización."],
+                correct: "c",
+                explanation: "Correcta (c): Nubes híbridas permiten mantener datos sensibles localmente y escalar en la nube."
+            },
+            {
+                topic: "Energía redundante",
+                text: "Al diseñar un centro de datos de misión crítica que debe operar 24/7/365, ¿cuál de estos componentes es indispensable para la continuidad ante un corte de suministro externo?",
+                options: ["Conectividad a internet de alta velocidad.", "Energía eléctrica redundante.", "IA para predicción de fallos de disco.", "Cifrado de extremo a extremo."],
+                correct: "b",
+                explanation: "Correcta (b): Energía eléctrica redundante y refrigeración son indispensables para continuidad 24/7."
+            },
+            {
+                topic: "IA · Predicción",
+                text: "Se planea utilizar Inteligencia Artificial en un entorno de almacenamiento masivo. ¿Cuál es el uso técnico más avanzado descrito para mejorar la resiliencia del hardware?",
+                options: ["Clasificación semántica de documentos.", "Predicción de fallos en discos duros antes de que ocurran.", "Automatización de copias de seguridad incrementales.", "Cifrado dinámico de carpetas compartidas."],
+                correct: "b",
+                explanation: "Correcta (b): IA aplicada para predecir fallos en discos duros y minimizar pérdida de datos."
+            },
+            {
+                topic: "Escalabilidad",
+                text: "Comparando la escalabilidad de un servidor físico vs. la nube, ¿cuál es el diagnóstico técnico del porqué la opción on-premise se considera 'lenta y costosa'?",
+                options: ["Por la necesidad de actualizar el software constantemente.", "Por el requerimiento de comprar e instalar nuevos discos físicos y hardware.", "Debido a la falta de protocolos de cifrado de extremo a extremo.", "Porque depende de la conexión a internet para escalar."],
+                correct: "b",
+                explanation: "Correcta (b): On-premise requiere compra e instalación física de hardware, lo que es lento y costoso."
+            },
+            {
+                topic: "Sincronización offline",
+                text: "Un usuario pierde la conexión a internet mientras trabaja en un archivo en una plataforma como Google Drive o OneDrive. Según el análisis de software cotidiano, ¿qué sucede técnicamente con el archivo?",
+                options: ["El archivo se borra permanentemente del servidor remoto.", "El archivo local no se sincroniza hasta que se recupere la conexión.", "El acceso al archivo queda bloqueado por protocolos Zero Trust.", "Los datos se procesan mediante Edge Computing automáticamente."],
+                correct: "b",
+                explanation: "Correcta (b): Los cambios offline se guardan localmente y se sincronizan al recuperar la conexión."
+            },
+            {
+                topic: "On-Premise offline",
+                text: "¿Cuál es la ventaja clave del modelo On-Premise para una planta industrial situada en una zona rural con internet inestable?",
+                options: ["Acceso ubicuo desde cualquier dispositivo.", "Operaciones offline y acceso directo a información crítica.", "Actualizaciones continuas gestionadas por el proveedor.", "Reducción del ancho de banda mediante IA."],
+                correct: "b",
+                explanation: "Correcta (b): On-premise permite operaciones offline sin dependencia de internet, vital en zonas con mala conectividad."
+            },
+            {
+                topic: "Migración gradual",
+                text: "En una estrategia de migración digital, ¿por qué se considera que la nube híbrida permite una migración 'sin riesgos'?",
+                options: ["Porque elimina la necesidad de personal técnico especializado.", "Porque permite una transición gradual moviendo cargas de trabajo por etapas.", "Porque utiliza IA para predecir errores de migración.", "Porque el costo inicial es cero para toda la infraestructura física."],
+                correct: "b",
+                explanation: "Correcta (b): Nube híbrida permite migración gradual, manteniendo sistemas críticos bajo control mientras se evalúa la nube."
+            },
+            {
+                topic: "Redundancia geográfica",
+                text: "Una empresa sufre un ataque que cifra toda su información local. Si hubieran tenido una arquitectura Cloud, ¿qué característica técnica específica habría mitigado el impacto geográfico del desastre?",
+                options: ["El pago por uso (Opex).", "La redundancia geográfica de los centros de datos remotos.", "El uso de sistemas de refrigeración avanzados.", "El procesamiento de datos en el origen."],
+                correct: "b",
+                explanation: "Correcta (b): Cloud ofrece copias de seguridad geodistribuidas y redundancia física en centros remotos."
+            },
+            {
+                topic: "Mantenimiento Cloud",
+                text: "¿Qué diferencia técnica fundamental existe entre el mantenimiento de un servidor local y uno en la nube?",
+                options: ["El local no requiere refrigeración.", "El de la nube es gestionado exclusivamente por el proveedor (Google, AWS, Azure).", "El local ofrece actualizaciones automáticas continuas de hardware.", "El de la nube requiere personal técnico propio físicamente en el data center."],
+                correct: "b",
+                explanation: "Correcta (b): En Cloud, el mantenimiento y operación son gestionados por el proveedor; on-premise requiere personal propio."
+            },
+            {
+                topic: "Cifrado extremo a extremo",
+                text: "Un ingeniero de sistemas debe justificar el uso de 'Cifrado de extremo a extremo'. ¿Cuál es su función principal según el material?",
+                options: ["Aumentar la velocidad de transferencia de datos.", "Garantizar la seguridad avanzada de los datos residentes en centros remotos.", "Reducir el consumo energético del servidor físico.", "Facilitar el trabajo remoto y la movilidad."],
+                correct: "b",
+                explanation: "Correcta (b): El cifrado de extremo a extremo es un protocolo de seguridad avanzada para proteger datos en la nube."
+            },
+            {
+                topic: "Ransomware vs Criptografía",
+                text: "En el diseño de una infraestructura para una PyME, se solicita distinguir entre 'Ransomware' y 'Criptografía'. ¿Cuál es la distinción técnica correcta?",
+                options: ["La criptografía es un riesgo operativo y el ransomware es una ventaja de seguridad.", "El ransomware es un ataque que puede usar cifrado para extorsionar, mientras que la criptografía es una técnica de protección.", "Ambos términos se refieren a protocolos de redundancia geográfica.", "La criptografía solo se aplica en la nube y el ransomware solo en servidores físicos."],
+                correct: "b",
+                explanation: "Correcta (b): Ransomware es una amenaza/ataque que puede usar cifrado para extorsionar; criptografía es técnica de protección."
+            },
+            {
+                topic: "Edge · Latencia",
+                text: "Para una aplicación de 'sistemas autónomos' (como drones de entrega), ¿por qué no es viable depender únicamente de 'The Cloud'?",
+                options: ["Por los altos costos de Opex.", "Por la latencia en la comunicación que podría causar accidentes.", "Por la falta de seguridad Zero Trust en los drones.", "Por la imposibilidad de cifrar los datos en vuelo."],
+                correct: "b",
+                explanation: "Correcta (b): Sistemas autónomos requieren Edge Computing por latencia mínima; la nube pura no garantiza tiempo real."
+            },
+            {
+                topic: "Respaldo · Punto ciego",
+                text: "Al evaluar la integridad de los datos en un servidor de una escuela, ¿cuál es el mayor 'punto ciego' de un disco duro local comparado con el almacenamiento Cloud?",
+                options: ["La dificultad para organizar carpetas semánticamente.", "El exceso de personal técnico especializado.", "La falta de sistemas de respaldo automáticos y geodistribuidos frente a fallos catastróficos.", "La imposibilidad de acceder a los datos sin internet."],
+                correct: "c",
+                explanation: "Correcta (c): Los servidores locales son vulnerables a fallos catastróficos sin respaldo automático y geodistribuido como el cloud."
+            },
+
+            // --- Cuestionario 2: Competencias Digitales Avanzadas (20 preguntas) ---
+            {
+                topic: "Entropía · Contraseñas",
+                text: "Un sistema crítico requiere una contraseña que resista ataques de fuerza bruta por siglos. Según la escala de entropía, ¿qué configuración es técnicamente superior?",
+                options: ["12 caracteres mezclando mayúsculas, minúsculas y números (70 bits de entropía).", "10 caracteres usando exclusivamente símbolos complejos y números (80 bits de entropía).", "16+ caracteres combinando variedad completa y una estructura no predecible (>100 bits).", "Una frase de 20 caracteres compuesta por palabras comunes en minúsculas (~40 bits)."],
+                correct: "c",
+                explanation: "Correcta (c): Solo claves de 16+ caracteres con alta variedad superan los 100 bits de entropía, garantizando resistencia por siglos frente a ataques de fuerza bruta."
+            },
+            {
+                topic: "MFA · TOTP",
+                text: "Un usuario reporta que no puede ingresar a su cuenta porque no tiene señal de internet en su móvil para recibir el código MFA. Si utiliza el protocolo TOTP, ¿cuál es el diagnóstico correcto?",
+                options: ["El usuario tiene razón; el protocolo TOTP requiere internet para sincronizar el código con el servidor.", "El diagnóstico es erróneo; la 'magia' del TOTP es que genera códigos locales cada 30 segundos sin necesidad de red.", "El servidor de autenticación está caído, ya que los códigos TOTP se envían por paquetes de datos.", "El código ha expirado permanentemente porque el reloj interno del móvil se desincronizó por falta de señal."],
+                correct: "b",
+                explanation: "Correcta (b): El código TOTP cambia cada 30 segundos sin necesidad de internet, generándose localmente en el dispositivo."
+            },
+            {
+                topic: "Phishing · Cabecera",
+                text: "Al analizar un correo sospechoso, observa que el remitente dice 'Soporte Técnico', pero la dirección real es admin@seguridad-cloud.ru. ¿Qué principio de detección de phishing se está aplicando?",
+                options: ["Análisis de Urgencia Artificial.", "Verificación de solicitud sensible.", "Identificación de remitente falseado mediante inspección de cabecera real.", "Diagnóstico de errores gramaticales por traducción automática."],
+                correct: "c",
+                explanation: "Correcta (c): Verificar la dirección completa (no solo el nombre visible) es el primer paso crítico para identificar un engaño."
+            },
+            {
+                topic: "Backup · 3-2-1",
+                text: "Una empresa sufre un ataque de ransomware que cifra el servidor principal y el disco duro de respaldo conectado físicamente. ¿Por qué falló su estrategia si decían seguir la 'Regla 3-2-1'?",
+                options: ["Porque solo tenían 2 copias en total.", "Porque no contaban con una copia 'off-site' (en la nube) aislada del hardware local.", "Porque el antivirus basado en firmas no detectó el malware.", "Porque usaron diferentes soportes físicos pero en el mismo edificio."],
+                correct: "b",
+                explanation: "Correcta (b): La regla 3-2-1 exige 1 copia en la nube (off-site) para protegerse de fallos físicos locales o ransomware que afecte a la red."
+            },
+            {
+                topic: "Heurística · Zero-day",
+                text: "Un nuevo malware 'zero-day' infecta una estación de trabajo. El antivirus basado en firmas no lo detecta. ¿Qué tecnología de defensa debería haber actuado en este caso?",
+                options: ["El escaneo de base de datos de malware conocido.", "El sistema de validación de datos de entrada.", "El análisis heurístico basado en el comportamiento del archivo.", "El gestor de contraseñas con aislamiento de servicios."],
+                correct: "c",
+                explanation: "Correcta (c): Mientras las firmas son ciegas ante amenazas nuevas, la heurística analiza comportamientos sospechosos (como cifrar miles de archivos de golpe)."
+            },
+            {
+                topic: "Estilos · Word",
+                text: "Se le solicita estandarizar el formato de un manual técnico de 200 páginas. ¿Cuál es el método técnicamente correcto para asegurar la coherencia global y la escalabilidad?",
+                options: ["Usar la herramienta 'Copiar formato' en cada título manualmente.", "Aplicar estilos jerárquicos desde el Panel de Estilos para automatizar índices y navegación.", "Cambiar la fuente y tamaño de cada sección de forma independiente para evitar errores.", "Exportar el texto a un editor de código plano para eliminar metadatos."],
+                correct: "b",
+                explanation: "Correcta (b): Los estilos permiten modificar un atributo una vez y que todo el documento obedezca, además de generar índices automáticos."
+            },
+            {
+                topic: "Validación de datos",
+                text: "Usted está diseñando una hoja de cálculo para capturar datos de ventas. ¿Qué herramienta debe implementar para evitar que el error humano contamine la base de datos en el origen?",
+                options: ["Tablas dinámicas para resumir errores.", "Funciones lógicas =SI() para detectar celdas vacías.", "Validación de Datos para restringir entradas permitidas en cada celda.", "XLOOKUP para cruzar datos con una lista de errores conocidos."],
+                correct: "c",
+                explanation: "Correcta (c): La Validación de Datos restringe lo que se puede escribir, evitando la contaminación de la base de datos en el origen."
+            },
+            {
+                topic: "XLOOKUP · JOIN",
+                text: "En un entorno de Big Data en hojas de cálculo, necesita cruzar información entre dos tablas distintas (ej. Ventas y Clientes). ¿Qué función es el equivalente técnico a un JOIN de SQL?",
+                options: ["Tablas Dinámicas.", "Validación de Datos.", "BUSCARV / XLOOKUP.", "Formato Condicional."],
+                correct: "c",
+                explanation: "Correcta (c): XLOOKUP/BUSCARV es el equivalente a un JOIN básico en SQL para cruzar tablas."
+            },
+            {
+                topic: "Tablas dinámicas",
+                text: "Un directivo necesita ver un resumen de ingresos por país y categoría a partir de 10,000 filas de datos. ¿Qué herramienta de 'Salida Analítica' es la más eficiente?",
+                options: ["Aplicar filtros manuales y sumar los resultados.", "Crear una Tabla Dinámica para agrupar y analizar sin escribir fórmulas.", "Usar macros VBA para recorrer cada fila.", "Implementar lógica condicional en cada celda de una columna nueva."],
+                correct: "b",
+                explanation: "Correcta (b): Las Tablas Dinámicas permiten resumir y agrupar miles de filas en segundos sin fórmulas complejas."
+            },
+            {
+                topic: "Permisos · Mínimo privilegio",
+                text: "Al configurar permisos en un proyecto colaborativo en la nube, un profesional debe decidir el nivel de acceso para un revisor externo. ¿Cuál es la regla de oro aplicada?",
+                options: ["Editor, para no entorpecer el flujo de trabajo si necesita corregir algo.", "Lector, para máxima seguridad, aunque deba enviar sus comentarios por email.", "Asignar siempre el nivel mínimo necesario (en este caso, Comentarista).", "Acceso total, confiando en la ética profesional del tercero."],
+                correct: "c",
+                explanation: "Correcta (c): La regla fundamental es 'asignar siempre el nivel mínimo necesario' (en este caso Comentarista)."
+            },
+            {
+                topic: "Historial de versiones",
+                text: "Un colaborador borró accidentalmente un capítulo entero hace tres días. ¿Cómo recupera la información de forma profesional en un entorno de nube?",
+                options: ["Presionando Ctrl+Z hasta que aparezca (si el navegador sigue abierto).", "Consultando el Historial de Versiones (Auditoría) para restaurar ese punto específico.", "Solicitando al soporte de Google/Microsoft una restauración del servidor.", "Re-escribiendo el contenido basándose en el último backup físico."],
+                correct: "b",
+                explanation: "Correcta (b): El Historial de Versiones actúa como un control de versiones que permite recuperar secciones borradas en segundos."
+            },
+            {
+                topic: "Microsoft 365",
+                text: "Su organización requiere realizar informes técnicos extremadamente complejos, con macros avanzadas y uso intensivo de aplicaciones de escritorio nativas. ¿Qué ecosistema es el adecuado?",
+                options: ["Google Workspace.", "Software Libre (LibreOffice).", "Microsoft 365.", "Aplicaciones basadas puramente en navegador."],
+                correct: "c",
+                explanation: "Correcta (c): Microsoft 365 es ideal para informes complejos y potencia de escritorio con macros avanzadas."
+            },
+            {
+                topic: "Licencias · MIT",
+                text: "Una empresa decide usar software bajo licencia MIT en lugar de uno con licencia EULA. ¿Cuál es la implicación técnica principal?",
+                options: ["El software MIT es gratuito, mientras que el EULA siempre es de pago.", "La licencia MIT permite estudiar y modificar el código fuente; la EULA tiene restricciones legales de uso.", "El software MIT no tiene soporte técnico, a diferencia del comercial.", "La licencia EULA permite la piratería en entornos corporativos para ahorrar costos."],
+                correct: "b",
+                explanation: "Correcta (b): MIT (software libre) permite estudiar y modificar el código; EULA impone restricciones legales de uso."
+            },
+            {
+                topic: "Ética · Confidencialidad",
+                text: "Un técnico es contratado para recuperar datos de un disco duro dañado. Al acceder a los archivos, encuentra fotos privadas del cliente. Según la ética profesional, ¿cuál es la conducta correcta?",
+                options: ["Revisar las fotos para asegurar que no hay archivos corruptos que afecten al sistema operativo.", "Entender que el acceso técnico nunca autoriza el acceso informativo ('Ver no es leer').", "Hacer una copia de seguridad de las fotos en su propio drive por si el cliente las pierde.", "Ignorar la privacidad, ya que el técnico tiene 'derecho de administrador' sobre los datos."],
+                correct: "b",
+                explanation: "Correcta (b): La 'Regla de Oro de la Confidencialidad' establece que el poder técnico no otorga derecho informativo."
+            },
+            {
+                topic: "Huella digital",
+                text: "Un reclutador técnico decide no contratar a un candidato tras revisar su actividad en GitHub y foros de programación de hace 4 años. ¿Qué concepto técnico justifica esta acción?",
+                options: ["El derecho al olvido digital.", "La huella digital profesional como currículum extendido.", "La falta de competencias en ciberseguridad del candidato.", "El uso inadecuado de herramientas de colaboración en la nube."],
+                correct: "b",
+                explanation: "Correcta (b): Lo que se publica en redes y foros construye la reputación y puede cerrar puertas en procesos de selección (huella digital profesional)."
+            },
+            {
+                topic: "Piratería · Riesgo legal",
+                text: "En el mundo corporativo, ¿por qué la piratería de software no se considera 'ahorro', sino un riesgo crítico?",
+                options: ["Porque el software pirata no permite usar macros avanzadas.", "Porque genera una infracción legal con consecuencias penales para la empresa y el técnico.", "Porque ocupa más espacio de almacenamiento base que el software legal.", "Porque impide la colaboración nativa en la nube."],
+                correct: "b",
+                explanation: "Correcta (b): En el entorno profesional, la piratería conlleva consecuencias penales y riesgos legales graves."
+            },
+            {
+                topic: "Apps Script vs VBA",
+                text: "Usted debe decidir entre Google Apps Script y Macros VBA para automatizar un flujo. ¿Cuál es el criterio de decisión basado en el ecosistema?",
+                options: ["Google Apps Script si el proyecto es nativo web y requiere colaboración rápida.", "VBA si se requiere trabajar exclusivamente en dispositivos móviles.", "Google Apps Script para informes técnicos complejos con 1TB de datos.", "VBA para startups que no tienen presupuesto para licencias."],
+                correct: "a",
+                explanation: "Correcta (a): Google Apps Script se asocia con Google Workspace para proyectos web colaborativos; VBA con Microsoft 365 para entornos complejos."
+            },
+            {
+                topic: "Usuario vs Profesional",
+                text: "¿Cuál es la diferencia fundamental entre un 'usuario' y un 'profesional técnico' según el material?",
+                options: ["El profesional sabe usar más botones que el usuario promedio.", "El profesional opera bajo principios de protección, optimización y ética, pensando en vulnerabilidades.", "El profesional solo utiliza herramientas de pago, mientras que el usuario usa herramientas gratuitas.", "El usuario se enfoca en la nube y el profesional en el hardware físico únicamente."],
+                correct: "b",
+                explanation: "Correcta (b): El profesional piensa en términos de seguridad, productividad y ética, no solo en 'usar botones'."
+            },
+            {
+                topic: "Phishing · Urgencia",
+                text: "Un mensaje de alerta dice: 'Su cuenta será suspendida en 24 horas. Haga clic aquí'. ¿Qué táctica psicológica de phishing se está empleando para bloquear el pensamiento crítico?",
+                options: ["Falsificación de URL.", "Solicitud sensible.", "Urgencia Artificial.", "Error gramatical intencionado."],
+                correct: "c",
+                explanation: "Correcta (c): La 'Urgencia Artificial' fuerza decisiones rápidas y evita el análisis crítico."
+            },
+            {
+                topic: "Plan de Rescate",
+                text: "Al finalizar un proyecto, se le pide redactar un 'Plan de Rescate'. ¿Qué elementos deben integrarse obligatoriamente según el modelo del profesional del siglo XXI?",
+                options: ["Solo la lista de contraseñas de los usuarios.", "Un esquema de backups 3-2-1, asignación de permisos mínimos y justificación de licencias legales.", "Una comparativa de precios entre Google y Microsoft.", "El historial de versiones de los últimos 10 años."],
+                correct: "b",
+                explanation: "Correcta (b): El proyecto integrador une productividad (datos), seguridad (backups 3-2-1) y ética (licencias legales y permisos mínimos)."
+            }
+        ];
+
+        const LETTERS = ['a', 'b', 'c', 'd'];
+
+        function shuffleQuestionOptions(originalQ) {
+            const items = originalQ.options.map((text, idx) => ({ text, origIndex: idx }));
+            for (let i = items.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [items[i], items[j]] = [items[j], items[i]];
+            }
+            const newOptions = items.map(item => item.text);
+            const origCorrectIdx = LETTERS.indexOf(originalQ.correct);
+            let newCorrectIdx = -1;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].origIndex === origCorrectIdx) {
+                    newCorrectIdx = i;
+                    break;
+                }
+            }
+            const newCorrectLetter = LETTERS[newCorrectIdx];
+            let newExplanation = originalQ.explanation;
+            const regex = /^Correcta \([a-d]\):\s*/i;
+            const match = newExplanation.match(regex);
+            if (match) {
+                const rest = newExplanation.substring(match[0].length);
+                newExplanation = `Correcta (${newCorrectLetter}): ${rest}`;
+            }
+            return {
+                topic: originalQ.topic,
+                text: originalQ.text,
+                options: newOptions,
+                correct: newCorrectLetter,
+                explanation: newExplanation
+            };
+        }
+
+        const TOTAL_QUESTIONS = 10;
+        let currentExamQuestions = [];
+        let userAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+        let examCorrected = false;
+
+        const questionsContainer = document.getElementById('questionsContainer');
+        const correctBtn = document.getElementById('correctBtn');
+        const newExamBtn = document.getElementById('newExamBtn');
+        const scoreSummary = document.getElementById('scoreSummary');
+        const liveScoreDisplay = document.getElementById('liveScoreDisplay');
+        const questionCountSpan = document.getElementById('questionCount');
+        const topicMixSpan = document.getElementById('topicMix');
+        const toTopBtn = document.getElementById('toTopBtn');
+
+        function initNewExam() {
+            const selectedIndices = [];
+            while (selectedIndices.length < TOTAL_QUESTIONS) {
+                const r = Math.floor(Math.random() * fullBank.length);
+                if (!selectedIndices.includes(r)) selectedIndices.push(r);
+            }
+            currentExamQuestions = selectedIndices.map(idx => shuffleQuestionOptions(fullBank[idx]));
+            userAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+            examCorrected = false;
+            scoreSummary.classList.remove('show');
+            scoreSummary.innerHTML = '';
+            liveScoreDisplay.textContent = '⭐ Puntuación: — / 10';
+            questionCountSpan.textContent = `📋 ${TOTAL_QUESTIONS} preguntas`;
+            const topics = [...new Set(currentExamQuestions.map(q => q.topic))];
+            topicMixSpan.textContent = `🎯 Temas: ${topics.slice(0, 4).join(', ')}${topics.length > 4 ? '...' : ''}`;
+            renderAllQuestions();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function saveAnswer(index, letter) {
+            if (examCorrected) return;
+            userAnswers[index] = letter;
+            updateLiveScorePreview();
+            updateQuestionBlockVisual(index);
+        }
+
+        function updateLiveScorePreview() {
+            let correctCount = 0;
+            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                if (userAnswers[i] && userAnswers[i] === currentExamQuestions[i].correct) correctCount++;
+            }
+            liveScoreDisplay.textContent = `⭐ Puntuación: ${correctCount} / ${TOTAL_QUESTIONS}`;
+        }
+
+        function updateQuestionBlockVisual(index) {
+            const block = document.getElementById(`q-block-${index}`);
+            if (!block) return;
+            block.classList.remove('answered-correct', 'answered-incorrect');
+            if (examCorrected) {
+                const q = currentExamQuestions[index];
+                const userAns = userAnswers[index];
+                if (userAns) {
+                    block.classList.add(userAns === q.correct ? 'answered-correct' : 'answered-incorrect');
+                }
+            }
+            if (examCorrected) {
+                const fbEl = document.getElementById(`fb-${index}`);
+                if (fbEl) updateFeedbackElement(fbEl, index);
+            }
+        }
+
+        function renderAllQuestions() {
+            let html = '';
+            currentExamQuestions.forEach((q, idx) => {
+                const selected = userAnswers[idx];
+                const disabledAttr = examCorrected ? 'disabled' : '';
+                let blockClass = '';
+                if (examCorrected && selected) {
+                    blockClass = selected === q.correct ? 'answered-correct' : 'answered-incorrect';
+                }
+                html += `
+                <div class="question-block ${blockClass}" id="q-block-${idx}">
+                    <div class="q-header">
+                        <span class="q-num">📌 Pregunta ${idx + 1} de ${TOTAL_QUESTIONS}</span>
+                        <span class="q-topic">🔖 ${q.topic}</span>
+                    </div>
+                    <div class="question-text">${q.text}</div>
+                    <div class="options" id="options-${idx}">
+                `;
+                q.options.forEach((opt, optIdx) => {
+                    const letter = LETTERS[optIdx];
+                    const isChecked = (selected === letter);
+                    html += `
+                        <div class="option" data-letter="${letter}" data-qindex="${idx}">
+                            <input type="radio" name="q_${idx}" value="${letter}" id="opt_${idx}_${letter}" ${isChecked ? 'checked' : ''} ${disabledAttr}>
+                            <label for="opt_${idx}_${letter}"><strong>${letter.toUpperCase()})</strong> ${opt}</label>
+                        </div>
+                    `;
+                });
+                html += `
+                    </div>
+                    <div class="feedback-line ${examCorrected ? 'show' : ''} ${examCorrected ? (selected === q.correct ? 'correct-fb' : (selected ? 'incorrect-fb' : 'pending-fb')) : ''}" id="fb-${idx}">
+                        ${examCorrected ? getFeedbackText(idx) : ''}
+                    </div>
+                </div>
+                `;
+            });
+            questionsContainer.innerHTML = html;
+
+            document.querySelectorAll('.option').forEach(div => {
+                const qIndex = parseInt(div.getAttribute('data-qindex'));
+                const letter = div.getAttribute('data-letter');
+                const radio = div.querySelector('input[type="radio"]');
+                if (radio) {
+                    radio.addEventListener('change', () => {
+                        if (radio.checked) saveAnswer(qIndex, letter);
+                    });
+                }
+                div.addEventListener('click', (e) => {
+                    if (examCorrected) return;
+                    if (e.target.tagName !== 'INPUT') {
+                        const radioInside = div.querySelector('input');
+                        if (radioInside && !radioInside.checked) {
+                            radioInside.checked = true;
+                            saveAnswer(qIndex, letter);
+                        }
+                    }
+                });
+            });
+            updateLiveScorePreview();
+        }
+
+        function getFeedbackText(index) {
+            const q = currentExamQuestions[index];
+            const userAns = userAnswers[index];
+            if (!userAns) {
+                const correctIdx = LETTERS.indexOf(q.correct);
+                return `⚠️ <strong>Sin responder.</strong> La respuesta correcta es ${q.correct.toUpperCase()}) ${q.options[correctIdx]}.<br>${q.explanation}`;
+            }
+            if (userAns === q.correct) {
+                return `✅ <strong>¡Correcto!</strong> ${q.explanation}`;
+            } else {
+                const correctIdx = LETTERS.indexOf(q.correct);
+                return `❌ <strong>Incorrecto.</strong> La respuesta correcta es ${q.correct.toUpperCase()}) ${q.options[correctIdx]}.<br>${q.explanation}`;
+            }
+        }
+
+        function updateFeedbackElement(fbEl, index) {
+            const q = currentExamQuestions[index];
+            const userAns = userAnswers[index];
+            fbEl.innerHTML = getFeedbackText(index);
+            fbEl.classList.remove('correct-fb', 'incorrect-fb', 'pending-fb');
+            if (!userAns) fbEl.classList.add('pending-fb');
+            else if (userAns === q.correct) fbEl.classList.add('correct-fb');
+            else fbEl.classList.add('incorrect-fb');
+            fbEl.classList.add('show');
+        }
+
+        function correctExam() {
+            if (examCorrected) {
+                alert('El examen ya fue corregido. Presiona "Nueva Prueba" para generar otra evaluación.');
+                return;
+            }
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                if (!confirm(`Aún tienes ${unanswered} pregunta(s) sin responder. Las no respondidas contarán como incorrectas. ¿Deseas continuar?`)) return;
+            }
+            examCorrected = true;
+            let correctCount = 0;
+            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                if (userAnswers[i] === currentExamQuestions[i].correct) correctCount++;
+            }
+            for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+                const block = document.getElementById(`q-block-${i}`);
+                const fbEl = document.getElementById(`fb-${i}`);
+                const q = currentExamQuestions[i];
+                const userAns = userAnswers[i];
+                const radios = document.querySelectorAll(`input[name="q_${i}"]`);
+                radios.forEach(r => r.disabled = true);
+                if (block) {
+                    block.classList.remove('answered-correct', 'answered-incorrect');
+                    if (userAns) block.classList.add(userAns === q.correct ? 'answered-correct' : 'answered-incorrect');
+                }
+                if (fbEl) updateFeedbackElement(fbEl, i);
+            }
+            const percent = Math.round((correctCount / TOTAL_QUESTIONS) * 100);
+            let emoji = '🌟', message = '';
+            if (percent >= 90) { emoji = '🏆'; message = '¡Excelente dominio de los conceptos!'; }
+            else if (percent >= 70) { emoji = '👍'; message = 'Buen trabajo, repasa algunos temas.'; }
+            else if (percent >= 50) { emoji = '📚'; message = 'Necesitas reforzar varios conceptos clave.'; }
+            else { emoji = '💪'; message = 'Es recomendable repasar todo el material.'; }
+            scoreSummary.innerHTML = `${emoji} <strong>Resultado:</strong> ${correctCount} de ${TOTAL_QUESTIONS} aciertos (${percent}%)<br><span style="font-size:0.9rem;">${message}</span>`;
+            scoreSummary.classList.add('show');
+            liveScoreDisplay.textContent = `⭐ Puntuación: ${correctCount} / ${TOTAL_QUESTIONS}`;
+            scoreSummary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function newExam() {
+            if (examCorrected || userAnswers.some(a => a !== null)) {
+                if (!confirm('¿Generar una nueva prueba aleatoria? Se perderán las respuestas actuales.')) return;
+            }
+            initNewExam();
+        }
+
+        correctBtn.addEventListener('click', correctExam);
+        newExamBtn.addEventListener('click', newExam);
+        window.addEventListener('scroll', () => {
+            toTopBtn.style.display = window.scrollY > 500 ? 'flex' : 'none';
+        });
+        toTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        initNewExam();
+    })();
+</script>
+</body>
+</html>
